@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlobalVertical Automatic Charge Re-calculation System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: "Times New Roman", Times, serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a2a6c, #2a5a7c, #fdbb2d);
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo:hover {
+            text-decoration: underline;
+        }
+        
+        .whatsapp-link {
+            background-color: #25D366;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .whatsapp-link:hover {
+            background-color: #128C7E;
+        }
+        
+        .card {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        h1, h2, h3 {
+            color: #1a2a6c;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #1a2a6c;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        .btn {
+            background-color: #1a2a6c;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #0d1a4d;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-danger {
+            background-color: #b21f1f;
+        }
+        
+        .btn-danger:hover {
+            background-color: #8a1818;
+        }
+        
+        .btn-success {
+            background-color: #25D366;
+        }
+        
+        .btn-success:hover {
+            background-color: #128C7E;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e68900;
+        }
+        
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .result-box {
+            background-color: #e9f7fe;
+            border-left: 4px solid #1a2a6c;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a2a6c;
+        }
+        
+        .recommendation {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .container-specs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .container-type {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+        }
+        
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .data-management {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .saved-data-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            background-color: white;
+        }
+        
+        .saved-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .saved-item:last-child {
+            border-bottom: none;
+        }
+        
+        .saved-item-actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 4px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            background-color: #1a2a6c;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .help-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            .actions button {
+                width: 100%;
+            }
+            
+            .saved-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .saved-item-actions {
+                margin-top: 10px;
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="#" class="logo"><img src="data:image/png;base64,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" alt="Company Logo" style="width:110px;height:auto;display:inline-block;margin-right:12px;filter:brightness(1.35) contrast(1.05);vertical-align:middle;border-radius:6px;">GlobalVertical</a>
+            <a href="https://wa.me/8617307406823" class="whatsapp-link" target="_blank">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893-.001-3.189-1.262-6.209-3.553-8.485"/>
+                </svg>
+                Contact via WhatsApp
+            </a>
+        </header>
+        
+        <div class="card">
+            <h1>GlobalVertical Automatic Charge Re-calculation System</h1>
+            <p>Enter your product packaging details below to calculate shipping costs and container recommendations.</p>
+            
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('input-tab')">Data Input</div>
+                <div class="tab" onclick="switchTab('saved-data-tab')">Saved Data</div>
+            </div>
+            
+            <div id="input-tab" class="tab-content active">
+                <div class="input-section">
+                    <h2>Product Packaging Details</h2>
+                    <table id="packaging-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Length (CM)</th>
+                                <th>Width (CM)</th>
+                                <th>Height (CM)</th>
+                                <th>Weight per Package (KG)</th>
+                                <th>Quantity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="packaging-tbody">
+                            <tr>
+                                <td><input type="text" class="product-name" placeholder="Product A"></td>
+                                <td><input type="number" class="length" min="1" value="30"></td>
+                                <td><input type="number" class="width" min="1" value="20"></td>
+                                <td><input type="number" class="height" min="1" value="15"></td>
+                                <td><input type="number" class="weight" min="0.1" step="0.1" value="5"></td>
+                                <td><input type="number" class="quantity" min="1" value="10"></td>
+                                <td><button class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button class="btn" onclick="addRow()">Add Product</button>
+                    <p class="help-text">Add as many products as needed. All calculations will update automatically.</p>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn" onclick="calculate()">Calculate</button>
+                    <button class="btn btn-success" onclick="saveCurrentData()">Save Current Data</button>
+                    <button class="btn btn-warning" onclick="clearAllData()">Clear All Data</button>
+                    <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+                </div>
+            </div>
+            
+            <div id="saved-data-tab" class="tab-content">
+                <h2>Saved Data Sets</h2>
+                <p>Manage your saved data sets below. You can load, rename, or delete any saved data set.</p>
+                
+                <div class="data-management">
+                    <div>
+                        <input type="text" id="save-name" placeholder="Enter a name for this data set">
+                        <button class="btn btn-success" onclick="saveDataWithName()">Save with Name</button>
+                        <p class="help-text">Give your data set a descriptive name for easy identification.</p>
+                    </div>
+                    
+                    <div class="saved-data-list" id="saved-data-list">
+                        <!-- Saved data items will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Calculation Results</h2>
+            <div class="results">
+                <div class="result-box">
+                    <div>Total Packages</div>
+                    <div class="result-value" id="total-packages">0</div>
+                </div>
+                <div class="result-box">
+                    <div>Total Volume (m³)</div>
+                    <div class="result-value" id="total-volume">0.00</div>
+                </div>
+                <div class="result-box">
+                    <div>Total Actual Weight (KG)</div>
+                    <div class="result-value" id="total-weight">0.00</div>
+                </div>
+                <div class="result-box">
+                    <div>Total Chargeable Weight (KG)</div>
+                    <div class="result-value" id="total-charge-weight">0.00</div>
+                </div>
+                <div class="result-box">
+                    <div>Total Chargeable Volume (m³)</div>
+                    <div class="result-value" id="total-charge-volume">0.00</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Shipping Recommendations</h2>
+            <div id="recommendation-container">
+                <div class="recommendation">
+                    Enter your product data and click "Calculate" to get shipping recommendations.
+                </div>
+            </div>
+            
+            <h3>Standard Container Specifications</h3>
+            <div class="container-specs">
+                <div class="container-type">
+                    <h4>20GP General Purpose</h4>
+                    <p>Internal: 5.898m × 2.352m × 2.393m</p>
+                    <p>Capacity: 33.2 m³</p>
+                    <p>Max Payload: 28,160 kg</p>
+                </div>
+                <div class="container-type">
+                    <h4>40GP General Purpose</h4>
+                    <p>Internal: 12.032m × 2.352m × 2.393m</p>
+                    <p>Capacity: 67.7 m³</p>
+                    <p>Max Payload: 26,790 kg</p>
+                </div>
+                <div class="container-type">
+                    <h4>40HQ High Cube</h4>
+                    <p>Internal: 12.032m × 2.352m × 2.698m</p>
+                    <p>Capacity: 76.4 m³</p>
+                    <p>Max Payload: 26,640 kg</p>
+                </div>
+            </div>
+            <p class="help-text">Note: Container specifications are based on standard industry measurements. Actual capacity may vary by carrier.</p>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Add new row to the packaging table
+        function addRow() {
+            const tbody = document.getElementById('packaging-tbody');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" class="product-name" placeholder="Product"></td>
+                <td><input type="number" class="length" min="1" value="30"></td>
+                <td><input type="number" class="width" min="1" value="20"></td>
+                <td><input type="number" class="height" min="1" value="15"></td>
+                <td><input type="number" class="weight" min="0.1" step="0.1" value="5"></td>
+                <td><input type="number" class="quantity" min="1" value="10"></td>
+                <td><button class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        // Remove row from the packaging table
+        function removeRow(button) {
+            const row = button.parentNode.parentNode;
+            // Only remove if there's more than one row
+            if (document.querySelectorAll('#packaging-tbody tr').length > 1) {
+                row.parentNode.removeChild(row);
+                calculate(); // Recalculate after removal
+            } else {
+                showNotification('You need at least one product row', 'error');
+            }
+        }
+
+        // Calculate all metrics
+        function calculate() {
+            const rows = document.querySelectorAll('#packaging-tbody tr');
+            let totalPackages = 0;
+            let totalVolume = 0;
+            let totalWeight = 0;
+            let totalChargeWeight = 0;
+            let totalChargeVolume = 0;
+            
+            // Check if any product exceeds container limits
+            let exceedsContainerLimits = false;
+            let containerLimitsMessage = "";
+            
+            rows.forEach(row => {
+                const length = parseFloat(row.querySelector('.length').value) || 0;
+                const width = parseFloat(row.querySelector('.width').value) || 0;
+                const height = parseFloat(row.querySelector('.height').value) || 0;
+                const weight = parseFloat(row.querySelector('.weight').value) || 0;
+                const quantity = parseInt(row.querySelector('.quantity').value) || 0;
+                
+                // Calculate package volume in cubic meters
+                const packageVolume = (length * width * height) / 1000000;
+                
+                // Calculate volumetric weight
+                const volumetricWeight = (length * width * height) / 6000;
+                
+                // Chargeable weight is the greater of actual weight or volumetric weight
+                const chargeableWeight = Math.max(weight, volumetricWeight);
+                
+                // Weight volume conversion
+                const weightVolume = (weight * 6000) / 1000000;
+                
+                // Chargeable volume is the greater of actual volume or weight volume
+                const chargeableVolume = Math.max(packageVolume, weightVolume);
+                
+                // Add to totals
+                totalPackages += quantity;
+                totalVolume += packageVolume * quantity;
+                totalWeight += weight * quantity;
+                totalChargeWeight += chargeableWeight * quantity;
+                totalChargeVolume += chargeableVolume * quantity;
+                
+                // Check container limits for individual packages
+                if (length > 589.8 || width > 235.2 || height > 269.8) {
+                    exceedsContainerLimits = true;
+                    const productName = row.querySelector('.product-name').value || "Unnamed Product";
+                    containerLimitsMessage += `${productName} exceeds container dimensions. `;
+                }
+                
+                if (weight > 28160) {
+                    exceedsContainerLimits = true;
+                    const productName = row.querySelector('.product-name').value || "Unnamed Product";
+                    containerLimitsMessage += `${productName} exceeds maximum payload. `;
+                }
+            });
+            
+            // Update UI with calculated values
+            document.getElementById('total-packages').textContent = totalPackages;
+            document.getElementById('total-volume').textContent = totalVolume.toFixed(2);
+            document.getElementById('total-weight').textContent = totalWeight.toFixed(2);
+            document.getElementById('total-charge-weight').textContent = totalChargeWeight.toFixed(2);
+            document.getElementById('total-charge-volume').textContent = totalChargeVolume.toFixed(2);
+            
+            // Generate shipping recommendation
+            let recommendation = "";
+            
+            if (exceedsContainerLimits) {
+                recommendation = `<div class="recommendation">
+                    <h3>Container Shipping Not Recommended</h3>
+                    <p>${containerLimitsMessage} Some of your products exceed standard container dimensions or weight limits. Consider alternative shipping methods.</p>
+                </div>`;
+            } else if (totalVolume < 20) {
+                recommendation = `<div class="recommendation">
+                    <h3>Less Than Container Load (LCL) Recommended</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ is below 20 CBM. Container shipping is not cost-effective. Use LCL (Less than Container Load) shipping.</p>
+                </div>`;
+            } else if (totalVolume >= 20 && totalVolume <= 30) {
+                recommendation = `<div class="recommendation">
+                    <h3>20GP Container Recommended</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ fits well in a 20GP container (33.2 m³ capacity).</p>
+                </div>`;
+            } else if (totalVolume > 30 && totalVolume <= 50) {
+                recommendation = `<div class="recommendation">
+                    <h3>20GP + LCL or Full LCL</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ exceeds a single 20GP container. Consider using one 20GP container with LCL for the remainder, or full LCL shipping.</p>
+                </div>`;
+            } else if (totalVolume > 50 && totalVolume <= 58) {
+                recommendation = `<div class="recommendation">
+                    <h3>40GP Container Recommended</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ fits well in a 40GP container (67.7 m³ capacity).</p>
+                </div>`;
+            } else if (totalVolume > 58 && totalVolume <= 68) {
+                recommendation = `<div class="recommendation">
+                    <h3>40HQ Container Recommended</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ fits well in a 40HQ container (76.4 m³ capacity).</p>
+                </div>`;
+            } else {
+                recommendation = `<div class="recommendation">
+                    <h3>Multiple Containers Required</h3>
+                    <p>Your total volume of ${totalVolume.toFixed(2)} m³ exceeds a single 40HQ container. Multiple containers or alternative shipping methods are required.</p>
+                </div>`;
+            }
+            
+            document.getElementById('recommendation-container').innerHTML = recommendation;
+        }
+
+        // Save current data without a name
+        function saveCurrentData() {
+            const data = getCurrentData();
+            const timestamp = new Date().toLocaleString();
+            const saveName = `Auto-Save ${timestamp}`;
+            
+            let savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+            savedData[saveName] = data;
+            localStorage.setItem('globalVerticalDataSets', JSON.stringify(savedData));
+            
+            showNotification(`Data saved as "${saveName}"`);
+            renderSavedDataList();
+        }
+
+        // Save data with a custom name
+        function saveDataWithName() {
+            const saveNameInput = document.getElementById('save-name');
+            const saveName = saveNameInput.value.trim();
+            
+            if (!saveName) {
+                showNotification('Please enter a name for your data set', 'error');
+                return;
+            }
+            
+            const data = getCurrentData();
+            let savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+            savedData[saveName] = data;
+            localStorage.setItem('globalVerticalDataSets', JSON.stringify(savedData));
+            
+            saveNameInput.value = '';
+            showNotification(`Data saved as "${saveName}"`);
+            renderSavedDataList();
+        }
+
+        // Get current data from the form
+        function getCurrentData() {
+            const rows = document.querySelectorAll('#packaging-tbody tr');
+            const data = [];
+            
+            rows.forEach(row => {
+                const productData = {
+                    name: row.querySelector('.product-name').value,
+                    length: row.querySelector('.length').value,
+                    width: row.querySelector('.width').value,
+                    height: row.querySelector('.height').value,
+                    weight: row.querySelector('.weight').value,
+                    quantity: row.querySelector('.quantity').value
+                };
+                data.push(productData);
+            });
+            
+            return data;
+        }
+
+        // Load data by name
+        function loadData(name) {
+            const savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+            const data = savedData[name];
+            
+            if (data) {
+                const tbody = document.getElementById('packaging-tbody');
+                tbody.innerHTML = '';
+                
+                data.forEach(item => {
+                    const newRow = document.createElement('tr');
+                    newRow.innerHTML = `
+                        <td><input type="text" class="product-name" value="${item.name || ''}"></td>
+                        <td><input type="number" class="length" min="1" value="${item.length || ''}"></td>
+                        <td><input type="number" class="width" min="1" value="${item.width || ''}"></td>
+                        <td><input type="number" class="height" min="1" value="${item.height || ''}"></td>
+                        <td><input type="number" class="weight" min="0.1" step="0.1" value="${item.weight || ''}"></td>
+                        <td><input type="number" class="quantity" min="1" value="${item.quantity || ''}"></td>
+                        <td><button class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    `;
+                    tbody.appendChild(newRow);
+                });
+                
+                showNotification(`Data "${name}" loaded successfully`);
+                calculate();
+                switchTab('input-tab');
+            } else {
+                showNotification('Error loading data', 'error');
+            }
+        }
+
+        // Delete saved data by name
+        function deleteData(name) {
+            let savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+            delete savedData[name];
+            localStorage.setItem('globalVerticalDataSets', JSON.stringify(savedData));
+            
+            showNotification(`Data "${name}" deleted`);
+            renderSavedDataList();
+        }
+
+        // Rename saved data
+        function renameData(oldName) {
+            const newName = prompt('Enter new name for this data set:', oldName);
+            if (newName && newName.trim() !== '') {
+                let savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+                if (savedData[oldName]) {
+                    savedData[newName] = savedData[oldName];
+                    delete savedData[oldName];
+                    localStorage.setItem('globalVerticalDataSets', JSON.stringify(savedData));
+                    
+                    showNotification(`Data renamed to "${newName}"`);
+                    renderSavedDataList();
+                }
+            }
+        }
+
+        // Render the list of saved data
+        function renderSavedDataList() {
+            const savedData = JSON.parse(localStorage.getItem('globalVerticalDataSets') || '{}');
+            const savedDataList = document.getElementById('saved-data-list');
+            
+            if (Object.keys(savedData).length === 0) {
+                savedDataList.innerHTML = '<p>No saved data sets found.</p>';
+                return;
+            }
+            
+            savedDataList.innerHTML = '';
+            
+            Object.keys(savedData).forEach(name => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'saved-item';
+                itemDiv.innerHTML = `
+                    <span>${name}</span>
+                    <div class="saved-item-actions">
+                        <button class="btn" onclick="loadData('${name}')">Load</button>
+                        <button class="btn btn-warning" onclick="renameData('${name}')">Rename</button>
+                        <button class="btn btn-danger" onclick="deleteData('${name}')">Delete</button>
+                    </div>
+                `;
+                savedDataList.appendChild(itemDiv);
+            });
+        }
+
+        // Clear all data from the form
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data?')) {
+                const tbody = document.getElementById('packaging-tbody');
+                tbody.innerHTML = '';
+                addRow(); // Add one empty row
+                calculate();
+                showNotification('All data cleared');
+            }
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show the selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to the clicked tab
+            event.target.classList.add('active');
+            
+            // If switching to saved data tab, render the list
+            if (tabId === 'saved-data-tab') {
+                renderSavedDataList();
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = 'notification';
+            
+            if (type === 'error') {
+                notification.style.backgroundColor = '#f44336';
+            } else {
+                notification.style.backgroundColor = '#4CAF50';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Export data to Excel
+        function exportToExcel() {
+            // Get calculation results
+            const totalPackages = document.getElementById('total-packages').textContent;
+            const totalVolume = document.getElementById('total-volume').textContent;
+            const totalWeight = document.getElementById('total-weight').textContent;
+            const totalChargeWeight = document.getElementById('total-charge-weight').textContent;
+            const totalChargeVolume = document.getElementById('total-charge-volume').textContent;
+            
+            // Get product data
+            const rows = document.querySelectorAll('#packaging-tbody tr');
+            const productData = [];
+            
+            rows.forEach(row => {
+                const product = {
+                    name: row.querySelector('.product-name').value || 'Unnamed',
+                    length: row.querySelector('.length').value,
+                    width: row.querySelector('.width').value,
+                    height: row.querySelector('.height').value,
+                    weight: row.querySelector('.weight').value,
+                    quantity: row.querySelector('.quantity').value
+                };
+                productData.push(product);
+            });
+            
+            // Create worksheet for product details
+            const wsData = [
+                ['GlobalVertical Packaging Report'],
+                [''],
+                ['Product Details'],
+                ['Product Name', 'Length (CM)', 'Width (CM)', 'Height (CM)', 'Weight (KG)', 'Quantity']
+            ];
+            
+            productData.forEach(product => {
+                wsData.push([
+                    product.name,
+                    product.length,
+                    product.width,
+                    product.height,
+                    product.weight,
+                    product.quantity
+                ]);
+            });
+            
+            wsData.push(['']);
+            wsData.push(['Summary']);
+            wsData.push(['Total Packages', totalPackages]);
+            wsData.push(['Total Volume (m³)', totalVolume]);
+            wsData.push(['Total Actual Weight (KG)', totalWeight]);
+            wsData.push(['Total Chargeable Weight (KG)', totalChargeWeight]);
+            wsData.push(['Total Chargeable Volume (m³)', totalChargeVolume]);
+            wsData.push(['']);
+            
+            // Add shipping recommendation
+            const recommendationText = document.querySelector('#recommendation-container').textContent;
+            wsData.push(['Shipping Recommendation']);
+            wsData.push([recommendationText]);
+            
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            
+            // Set column widths and styles
+            const wscols = [
+                {wch: 20}, {wch: 18}, {wch: 18}, {wch: 18}, 
+                {wch: 18}, {wch: 18}, {wch: 18}
+            ];
+            ws['!cols'] = wscols;
+            
+            // Set row heights
+            const wsrows = [];
+            for (let i = 0; i < wsData.length; i++) {
+                wsrows.push({hpt: 35});
+            }
+            ws['!rows'] = wsrows;
+            
+            // Center align all cells
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                for (let C = range.s.c; C <= range.e.c; ++C) {
+                    const cell_address = {c: C, r: R};
+                    const cell_ref = XLSX.utils.encode_cell(cell_address);
+                    if (!ws[cell_ref]) continue;
+                    
+                    ws[cell_ref].s = {
+                        alignment: {
+                            horizontal: 'center',
+                            vertical: 'center'
+                        },
+                        font: {
+                            name: 'Times New Roman'
+                        }
+                    };
+                }
+            }
+            
+            // Create workbook and export
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Packaging Report');
+            XLSX.writeFile(wb, 'GlobalVertical_Packaging_Report.xlsx');
+            
+            showNotification('Excel file exported successfully');
+        }
+
+        // Initialize with one example row and calculate
+        window.onload = function() {
+            calculate();
+            renderSavedDataList();
+        };
+    </script>
+</body>
+</html>
